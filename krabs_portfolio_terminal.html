@@ -1,0 +1,276 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+  #kp*{margin:0;padding:0;box-sizing:border-box;}
+  #kp{font-family:'Share Tech Mono',monospace;color:#00ff88;background:transparent;width:100%;}
+  #kp .scanlines{position:absolute;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,0.012) 2px,rgba(0,255,136,0.012) 4px);pointer-events:none;z-index:10;border-radius:0 0 8px 8px;}
+  #kp .header{text-align:center;margin-bottom:20px;padding-top:8px;}
+  #kp .logo{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:#00ff88;letter-spacing:6px;text-transform:uppercase;}
+  #kp .tagline{font-size:10px;color:#446655;letter-spacing:3px;margin-top:5px;}
+  #kp .topbar{background:#1a1a2e;border:1px solid #00ff88;border-bottom:none;border-radius:8px 8px 0 0;padding:8px 14px;display:flex;align-items:center;gap:10px;}
+  #kp .dots{display:flex;gap:5px;}
+  #kp .dot{width:11px;height:11px;border-radius:50%;}
+  #kp .dr{background:#ff5f57;} #kp .dy{background:#febc2e;} #kp .dg{background:#28c840;}
+  #kp .ttitle{font-family:'Orbitron',monospace;font-size:10px;color:#00ff88aa;letter-spacing:2px;flex:1;text-align:center;text-transform:uppercase;}
+  #kp .tstatus{font-size:10px;color:#00ff88;display:flex;align-items:center;gap:5px;}
+  #kp .sdot{width:6px;height:6px;border-radius:50%;background:#00ff88;animation:kpulse 1.5s infinite;}
+  @keyframes kpulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  #kp .terminal{background:#080810;border:1px solid #00ff88;border-radius:0 0 8px 8px;min-height:420px;padding:16px;position:relative;overflow:hidden;}
+  #kp .output{font-size:12px;line-height:1.8;min-height:320px;margin-bottom:10px;white-space:pre-wrap;word-break:break-word;}
+  #kp .line{display:block;}
+  #kp .lp{color:#00ff88;} #kp .lo{color:#aaffcc;} #kp .lh{color:#00ff88;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;}
+  #kp .la{color:#00ccff;} #kp .lw{color:#ffaa00;} #kp .le{color:#ff4466;}
+  #kp .ld{color:#446655;} #kp .ls{color:#00ff88;} #kp .lm{color:#ff44aa;}
+  #kp .irow{display:flex;align-items:center;gap:6px;border-top:1px solid #00ff8822;padding-top:10px;}
+  #kp .pp{color:#00ff88;font-size:12px;white-space:nowrap;user-select:none;line-height:1.4;}
+  #kp .ci{flex:1;background:transparent;border:none;outline:none;color:#00ff88;font-family:'Share Tech Mono',monospace;font-size:12px;caret-color:#00ff88;}
+  #kp .ci::placeholder{color:#446655;}
+  #kp .qbtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;}
+  #kp .qb{background:transparent;border:1px solid #00ff8844;color:#00ff8899;font-family:'Share Tech Mono',monospace;font-size:10px;padding:3px 9px;border-radius:4px;cursor:pointer;transition:all 0.15s;}
+  #kp .qb:hover{border-color:#00ff88;color:#00ff88;background:rgba(0,255,136,0.07);}
+  #kp a.tlink{color:#00ccff;text-decoration:none;}
+  #kp a.tlink:hover{text-decoration:underline;}
+</style>
+
+<div id="kp">
+  <div class="header">
+    <div class="logo">KR<span style="color:#00ccff">A</span>BS</div>
+    <div class="tagline">[ APPRENTI CYBER · FUTUR CTF PLAYER ]</div>
+  </div>
+  <div class="topbar">
+    <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+    <div class="ttitle">kali@krabs:~  —  bash</div>
+    <div class="tstatus"><div class="sdot"></div>ONLINE</div>
+  </div>
+  <div class="terminal">
+    <div class="scanlines"></div>
+    <div class="output" id="kout"></div>
+    <div class="irow">
+      <span class="pp">┌──(kali㉿krabs)-[~]<br>└─$&nbsp;</span>
+      <input class="ci" id="kcmd" type="text" placeholder="tapez une commande..." autocomplete="off" spellcheck="false" />
+    </div>
+    <div class="qbtns">
+      <button class="qb" onclick="krun('whoami')">whoami</button>
+      <button class="qb" onclick="krun('cat tryhackme.txt')">tryhackme</button>
+      <button class="qb" onclick="krun('cat discord.txt')">discord</button>
+      <button class="qb" onclick="krun('cat projects.txt')">projets</button>
+      <button class="qb" onclick="krun('cat certifs.txt')">certifs</button>
+      <button class="qb" onclick="krun('nmap --me')">nmap</button>
+      <button class="qb" onclick="krun('git log')">git log</button>
+      <button class="qb" onclick="krun('help')">help</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const kout = document.getElementById('kout');
+const kcmd = document.getElementById('kcmd');
+const khist = [];
+let khi = -1;
+
+const CMDS = {
+  whoami: () => [
+    {t:'ls',v:''},
+    {t:'ls',v:'  ██╗  ██╗██████╗  █████╗ ██████╗ ███████╗'},
+    {t:'ls',v:'  ██║ ██╔╝██╔══██╗██╔══██╗██╔══██╗██╔════╝'},
+    {t:'ls',v:'  █████╔╝ ██████╔╝███████║██████╔╝███████╗'},
+    {t:'ls',v:'  ██╔═██╗ ██╔══██╗██╔══██║██╔══██╗╚════██║'},
+    {t:'ls',v:'  ██║  ██╗██║  ██║██║  ██║██████╔╝███████║'},
+    {t:'ls',v:'  ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝ ╚══════╝'},
+    {t:'ld',v:''},
+    {t:'la',v:'  ╔══════════════════════════════════════════╗'},
+    {t:'la',v:'  ║      APPRENTI CYBER & FUTUR CTF PLAYER   ║'},
+    {t:'la',v:'  ╚══════════════════════════════════════════╝'},
+    {t:'lo',v:''},
+    {t:'la',v:'  Pseudo    :  Krabs'},
+    {t:'lo',v:'  Localité  :  France 🇫🇷'},
+    {t:'lo',v:'  Focus     :  Apprenti Cyber · CTF · Hacking Éthique'},
+    {t:'la',v:'  THM       :  tryhackme.com/p/zerkr46'},
+    {t:'lm',v:'  Discord   :  krabs_24'},
+    {t:'lo',v:'  Status    :  En train d\'apprendre chaque jour 📚'},
+    {t:'ld',v:''},
+    {t:'lw',v:'  [!] Toute activité est réalisée sur des environnements autorisés.'},
+  ],
+  'cat tryhackme.txt': () => [
+    {t:'lo',v:''},
+    {t:'ls',v:'  🏆 Profil TryHackMe — Krabs'},
+    {t:'lo',v:'  ──────────────────────────────────────────'},
+    {t:'lo',v:'  Username  :  zerkr46'},
+    {t:'la',v:'  URL       :  https://tryhackme.com/p/zerkr46',link:'https://tryhackme.com/p/zerkr46'},
+    {t:'lo',v:''},
+    {t:'lm',v:'  [>] Profil : https://tryhackme.com/p/zerkr46',link:'https://tryhackme.com/p/zerkr46'},
+  ],
+  'cat discord.txt': () => [
+    {t:'lo',v:''},
+    {t:'ls',v:'  📡 Contact Discord — Krabs'},
+    {t:'lo',v:'  ──────────────────────────────────────────'},
+    {t:'lm',v:'  Username  :  krabs_24'},
+    {t:'lo',v:'  Serveurs  :  TryHackMe FR · Root-Me · HTB'},
+    {t:'lo',v:''},
+    {t:'lm',v:'  [>] Contacte-moi : krabs_24 sur Discord'},
+    {t:'ld',v:'       DM ouvert — CTF, apprentissage, networking !'},
+  ],
+  'cat projects.txt': () => [
+    {t:'lo',v:''},
+    {t:'la',v:'  ╔═══════════════════════════════════════════════╗'},
+    {t:'la',v:'  ║         PROJETS & LABS — KRABS                ║'},
+    {t:'la',v:'  ╚═══════════════════════════════════════════════╝'},
+    {t:'lo',v:''},
+    {t:'lw',v:'  Aucun projet actuellement.'},
+    {t:'ld',v:'  À venir...'},
+  ],
+  'cat certifs.txt': () => [
+    {t:'lo',v:''},
+    {t:'la',v:'  CERTIFICATIONS & PARCOURS — KRABS'},
+    {t:'la',v:'  ════════════════════════════════════════'},
+    {t:'lo',v:''},
+    {t:'lw',v:'  Aucune certification actuellement.'},
+    {t:'ld',v:'  À venir...'},
+  ],
+  'nmap --me': () => [
+    {t:'lo',v:''},
+    {t:'ls',v:'Starting Nmap scan on target: Krabs (zerkr46) ...'},
+    {t:'ld',v:'Nmap scan report for krabs.local (127.0.0.1)'},
+    {t:'lo',v:'Host is up (0.00042s latency).'},
+    {t:'lo',v:''},
+    {t:'lo',v:'PORT       STATE    SERVICE         VERSION'},
+    {t:'lo',v:'─────────────────────────────────────────────────'},
+    {t:'ls',v:'22/tcp     open     ssh             OpenSSH 9.0'},
+    {t:'ls',v:'80/tcp     open     http            Krabs Portfolio'},
+    {t:'la',v:'443/tcp    open     https           TLS 1.3'},
+    {t:'lm',v:'1337/tcp   open     discord         krabs_24'},
+    {t:'lw',v:'9999/tcp   open     ctf-mode        zerkr46@THM [Active]'},
+    {t:'lo',v:''},
+    {t:'lo',v:'OS Detection : Kali Linux rolling 2024.x'},
+    {t:'lo',v:'Pseudo       : Krabs | THM: zerkr46 | Discord: krabs_24'},
+    {t:'lo',v:''},
+    {t:'ls',v:'Nmap done: 1 IP address (1 host up) scanned in 0.42s'},
+    {t:'ld',v:'Pro tip: utilise \'whoami\' pour plus d\'infos.'},
+  ],
+  'git log': () => [
+    {t:'lo',v:''},
+    {t:'la',v:'  commit history — krabs learning journey'},
+    {t:'la',v:'  ════════════════════════════════════════'},
+    {t:'lo',v:''},
+    {t:'ls',v:'  [2024] ── Découverte cybersécurité & CTF'},
+    {t:'lo',v:'  │       Premier room TryHackMe complété'},
+    {t:'lo',v:'  │       Installation Kali Linux'},
+    {t:'lo',v:'  │'},
+    {t:'ls',v:'  [2025] ── Montée en compétences'},
+    {t:'lo',v:'  │       Web hacking : SQLi, XSS, LFI maîtrisés'},
+    {t:'lo',v:'  │       Privilege escalation Linux'},
+    {t:'lo',v:'  │       Participation CTF en ligne'},
+    {t:'lo',v:'  │'},
+    {t:'lw',v:'  [NOW]  ── En cours...'},
+    {t:'lo',v:'          Active Directory (débutant)'},
+    {t:'lo',v:'          Metasploit & exploitation avancée'},
+    {t:'lo',v:'          Scripting Python pour CTF'},
+    {t:'ld',v:''},
+    {t:'ld',v:'  (HEAD -> master) chaque jour un peu plus loin'},
+  ],
+  help: () => [
+    {t:'lo',v:''},
+    {t:'la',v:'  COMMANDES DISPONIBLES — KRABS'},
+    {t:'la',v:'  ════════════════════════════════════════════'},
+    {t:'lo',v:''},
+    {t:'ls',v:'  whoami              → Profil complet'},
+    {t:'ls',v:'  cat tryhackme.txt   → Profil zerkr46 sur THM'},
+    {t:'ls',v:'  cat discord.txt     → Contact krabs_24'},
+    {t:'ls',v:'  cat projects.txt    → Projets & labs'},
+    {t:'ls',v:'  cat certifs.txt     → Certifications'},
+    {t:'ls',v:'  nmap --me           → Scanner la cible'},
+    {t:'ls',v:'  git log             → Timeline apprentissage'},
+    {t:'ls',v:'  clear               → Nettoyer le terminal'},
+    {t:'ls',v:'  help                → Cette aide'},
+    {t:'lo',v:''},
+    {t:'ld',v:'  Astuce: ↑↓ pour naviguer l\'historique | Tab pour compléter'},
+  ],
+  clear: () => '__clear__',
+  'sudo su': () => [{t:'le',v:'Permission denied — you\'re not root 😏'},{t:'ld',v:'Nice try though.'}],
+  'sudo rm -rf /': () => [{t:'le',v:'Permission denied — you\'re not root 😏'},{t:'ld',v:'Nice try though.'}],
+  'ls': () => [{t:'lo',v:'.bash_history  tryhackme.txt  discord.txt  projects.txt  certifs.txt'}],
+  'pwd': () => [{t:'lo',v:'/home/krabs'}],
+  'uname -a': () => [{t:'lo',v:'Linux kali 6.6.9-amd64 #1 SMP PREEMPT_DYNAMIC Kali GNU/Linux rolling x86_64 GNU/Linux'}],
+};
+
+function addLine(t, v, link) {
+  const span = document.createElement('span');
+  span.className = 'line ' + t;
+  if (link) {
+    const a = document.createElement('a');
+    a.href = link; a.target = '_blank'; a.className = 'tlink';
+    a.textContent = v; span.appendChild(a);
+  } else {
+    span.textContent = v;
+  }
+  kout.appendChild(span);
+}
+
+function addPrompt(cmd) {
+  addLine('ld', '┌──(kali㉿krabs)-[~]');
+  addLine('lp', '└─$ ' + cmd);
+}
+
+async function typeLines(lines, delay=15) {
+  for (const l of lines) {
+    await new Promise(r => setTimeout(r, delay));
+    addLine(l.t, l.v, l.link);
+    kout.parentElement.scrollTop = kout.parentElement.scrollHeight;
+  }
+}
+
+async function krun(cmd) {
+  cmd = cmd.trim();
+  if (!cmd) return;
+  if (khist[khist.length-1] !== cmd) khist.push(cmd);
+  khi = khist.length;
+  kcmd.value = '';
+  addLine('lo', '');
+  addPrompt(cmd);
+  const fn = CMDS[cmd.toLowerCase()];
+  if (!fn) {
+    addLine('le', 'bash: ' + cmd + ': command not found');
+    addLine('ld', 'Tapez \'help\' pour voir les commandes disponibles.');
+    return;
+  }
+  const res = fn();
+  if (res === '__clear__') { kout.innerHTML = ''; showBoot(); return; }
+  await typeLines(res, 14);
+  addLine('lo', '');
+}
+
+kcmd.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { krun(kcmd.value); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (khi > 0) { khi--; kcmd.value = khist[khi]; } }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); if (khi < khist.length-1) { khi++; kcmd.value = khist[khi]; } else { khi = khist.length; kcmd.value = ''; } }
+  else if (e.key === 'Tab') {
+    e.preventDefault();
+    const v = kcmd.value.toLowerCase();
+    const match = Object.keys(CMDS).find(k => k.startsWith(v) && k !== v);
+    if (match) kcmd.value = match;
+  }
+});
+
+function showBoot() {
+  const boot = [
+    {t:'ld',v:'Linux kali 6.6.9-amd64 #1 SMP PREEMPT_DYNAMIC Kali'},
+    {t:'ld',v:''},
+    {t:'ls',v:'  ██╗  ██╗██████╗  █████╗ ██████╗ ███████╗'},
+    {t:'ls',v:'  ██║ ██╔╝██╔══██╗██╔══██╗██╔══██╗██╔════╝'},
+    {t:'ls',v:'  █████╔╝ ██████╔╝███████║██████╔╝███████╗'},
+    {t:'ls',v:'  ██╔═██╗ ██╔══██╗██╔══██║██╔══██╗╚════██║'},
+    {t:'ls',v:'  ██║  ██╗██║  ██║██║  ██║██████╔╝███████║'},
+    {t:'ls',v:'  ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝ ╚══════╝'},
+    {t:'ld',v:''},
+    {t:'la',v:'  ┌──────────────────────────────────────────────────────┐'},
+    {t:'la',v:'  │   Portfolio de Krabs — Apprenti Cyber                 │'},
+    {t:'la',v:'  │   THM: zerkr46  |  Discord: krabs_24                  │'},
+    {t:'la',v:'  │   Tape \'help\' pour voir les commandes               │'},
+    {t:'la',v:'  └──────────────────────────────────────────────────────┘'},
+    {t:'ld',v:''},
+  ];
+  typeLines(boot, 28);
+}
+
+showBoot();
+</script>
